@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Dig 💐</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(to bottom, #faf8f5 0%, #f5f1ec 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
+        }
+
+        .container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .giant-tulip {
+            position: relative;
+            width: 500px;
+            height: 600px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .tulip-center {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #ffd700, #ffed4e, #fff8b3);
+            border-radius: 50%;
+            z-index: 1;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .petal {
+            position: absolute;
+            width: 200px;
+            height: 280px;
+            cursor: grab;
+            transform-origin: center center;
+            transition: transform 0.3s ease, filter 0.3s ease;
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.15));
+        }
+
+        .petal:hover:not(.peeled) {
+            filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.25)) brightness(1.1);
+            transform: var(--hover-transform);
+        }
+
+        .petal.grabbing {
+            cursor: grabbing;
+        }
+
+        .petal.peeled {
+            animation: peelAway 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            pointer-events: none;
+        }
+
+        @keyframes peelAway {
+            0% {
+                transform: var(--base-transform);
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: var(--peel-transform);
+                opacity: 0;
+            }
+        }
+
+        .petal svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .petal path {
+            animation: bloom 2s ease-out forwards;
+            transform-origin: bottom center;
+        }
+
+        @keyframes bloom {
+            0% {
+                transform: scaleY(0) translateY(50px);
+                opacity: 0;
+            }
+            60% {
+                opacity: 1;
+            }
+            100% {
+                transform: scaleY(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .stem {
+            position: absolute;
+            bottom: -250px;
+            width: 20px;
+            height: 300px;
+            background: linear-gradient(to bottom, #4a7c3a 0%, #2d5016 100%);
+            border-radius: 10px;
+            z-index: 0;
+            animation: growStem 1.5s ease-out forwards;
+            transform-origin: bottom center;
+            box-shadow: inset -3px 0 8px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes growStem {
+            0% {
+                transform: scaleY(0);
+            }
+            100% {
+                transform: scaleY(1);
+            }
+        }
+
+        .instruction {
+            position: absolute;
+            bottom: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.1rem;
+            color: #888;
+            font-weight: 300;
+            letter-spacing: 1px;
+            animation: fadeInOut 3s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% {
+                opacity: 0.3;
+            }
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        .question-screen {
+            display: none;
+            width: 100%;
+            height: 100vh;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 60px;
+            padding: 20px;
+            background: linear-gradient(135deg, #fef5f8 0%, #fef0f4 50%, #fde8ef 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question-screen.active {
+            display: flex;
+            animation: fadeIn 1.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .floating-petals {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .petal-float {
+            position: absolute;
+            width: 12px;
+            height: 16px;
+            background: linear-gradient(135deg, #ffb3d9, #ff85c0);
+            border-radius: 50% 50% 50% 0%;
+            opacity: 0;
+            animation: floatPetal 8s ease-in-out infinite;
+        }
+
+        @keyframes floatPetal {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-100px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .question-box {
+            text-align: center;
+            max-width: 90%;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 300;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #ff6b9d 0%, #c9184a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 70px;
+            line-height: 1.2;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 18px 50px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            border: 2px solid transparent;
+            background: white;
+            color: #333;
+            border-radius: 100px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: transparent;
+            transition: all 0.4s ease;
+            z-index: -1;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.yes::before {
+            background: linear-gradient(135deg, #a8e6cf 0%, #56ab91 100%);
+        }
+
+        button.no::before, button.maybe::before {
+            background: linear-gradient(135deg, #ffb3ba 0%, #ff6b7a 100%);
+        }
+
+        button.yes {
+            color: white;
+            border-color: #56ab91;
+        }
+
+        button.yes::before {
+            opacity: 1;
+        }
+
+        button.no, button.maybe {
+            color: white;
+            border-color: #ff6b7a;
+        }
+
+        button.no::before, button.maybe::before {
+            opacity: 1;
+        }
+
+        .fireworks-screen {
+            display: none;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(to bottom, #0d1117 0%, #1a1d2e 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .fireworks-screen.active {
+            display: block;
+        }
+
+        .firework {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+        }
+
+        @keyframes explode {
+            0% {
+                transform: translate(0, 0);
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .giant-tulip {
+                width: 350px;
+                height: 450px;
+            }
+
+            .petal {
+                width: 140px;
+                height: 200px;
+            }
+
+            .tulip-center {
+                width: 60px;
+                height: 60px;
+            }
+
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            button {
+                padding: 16px 40px;
+                font-size: 1rem;
+            }
+
+            .instruction {
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .giant-tulip {
+                width: 280px;
+                height: 380px;
+            }
+
+            .petal {
+                width: 110px;
+                height: 160px;
+            }
+
+            .tulip-center {
+                width: 50px;
+                height: 50px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            button {
+                padding: 14px 35px;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="gardenContainer">
+        <div class="giant-tulip" id="giantTulip">
+            <div class="stem"></div>
+            <div class="tulip-center"></div>
+        </div>
+        <div class="instruction">Peel each petal away...</div>
+    </div>
+
+    <div class="question-screen" id="questionScreen">
+        <div class="floating-petals" id="floatingPetals"></div>
+        
+        <div class="question-box">
+            <h1>Skal vi være kærester?</h1>
+            <div class="buttons">
+                <button onclick="answer('yes')">Ja</button>
+                <button onclick="answer('no')">Nej</button>
+                <button onclick="answer('maybe')">Måske</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="fireworks-screen" id="fireworksScreen"></div>
+
+    <script>
+        const colors = [
+            'linear-gradient(135deg, #ff1493 0%, #ff69b4 50%, #ffb3d9 100%)',
+            'linear-gradient(135deg, #db7093 0%, #ff85b3 50%, #ffc0cb 100%)',
+            'linear-gradient(135deg, #c71585 0%, #ff6b9d 50%, #ffb3d9 100%)',
+            'linear-gradient(135deg, #ff3d8f 0%, #ff69b4 50%, #ffc9e0 100%)',
+            'linear-gradient(135deg, #ff1493 0%, #ff85b3 50%, #ffd1e0 100%)',
+            'linear-gradient(135deg, #d63384 0%, #ff6b9d 50%, #ffb8d1 100%)'
+        ];
+
+        let peeledCount = 0;
+        const totalPetals = 6;
+
+        const petalPositions = [
+            { rotation: 0, x: 0, y: -100 },
+            { rotation: 60, x: 87, y: -50 },
+            { rotation: 120, x: 87, y: 50 },
+            { rotation: 180, x: 0, y: 100 },
+            { rotation: 240, x: -87, y: 50 },
+            { rotation: 300, x: -87, y: -50 }
+        ];
+
+        function createPetal(index) {
+            const petal = document.createElement('div');
+            petal.className = 'petal';
+            
+            const pos = petalPositions[index];
+            const baseRotation = pos.rotation;
+            
+            petal.style.setProperty('--base-transform', `rotate(${baseRotation}deg) translateY(${pos.y}px) translateX(${pos.x}px)`);
+            petal.style.setProperty('--hover-transform', `rotate(${baseRotation}deg) translateY(${pos.y - 10}px) translateX(${pos.x * 1.05}px) scale(1.05)`);
+            petal.style.setProperty('--peel-transform', `rotate(${baseRotation + (Math.random() * 40 - 20)}deg) translateY(-200vh) translateX(${pos.x * 3}px) scale(0.8)`);
+            petal.style.transform = `rotate(${baseRotation}deg) translateY(${pos.y}px) translateX(${pos.x}px)`;
+            
+            petal.innerHTML = `
+                <svg viewBox="0 0 100 140">
+                    <defs>
+                        <linearGradient id="grad${index}" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#ff1493;stop-opacity:1" />
+                            <stop offset="50%" style="stop-color:#ff69b4;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#ffb3d9;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M 50 140 Q 20 100 15 60 Q 12 20 50 5 Q 88 20 85 60 Q 80 100 50 140 Z" 
+                          fill="url(#grad${index})" 
+                          opacity="0.95"
+                          style="animation-delay: ${index * 0.15}s"/>
+                </svg>
+            `;
+
+            let isDragging = false;
+            let startY = 0;
+            let startX = 0;
+            let currentTransform = { x: pos.x, y: pos.y, rotation: baseRotation };
+
+            function onStart(e) {
+                if (petal.classList.contains('peeled')) return;
+                isDragging = true;
+                petal.classList.add('grabbing');
+                
+                const clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+                const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+                startY = clientY;
+                startX = clientX;
+            }
+
+            function onMove(e) {
+                if (!isDragging || petal.classList.contains('peeled')) return;
+                e.preventDefault();
+                
+                const clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+                const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+                const deltaY = clientY - startY;
+                const deltaX = clientX - startX;
+                
+                currentTransform.y = pos.y + deltaY * 0.5;
+                currentTransform.x = pos.x + deltaX * 0.5;
+                currentTransform.rotation = baseRotation + deltaX * 0.1;
+                
+                petal.style.transform = `rotate(${currentTransform.rotation}deg) translateY(${currentTransform.y}px) translateX(${currentTransform.x}px)`;
+            }
+
+            function onEnd(e) {
+                if (!isDragging || petal.classList.contains('peeled')) return;
+                isDragging = false;
+                petal.classList.remove('grabbing');
+                
+                const clientY = e.type.includes('mouse') ? e.clientY : e.changedTouches[0].clientY;
+                const deltaY = clientY - startY;
+                
+                if (Math.abs(deltaY) > 80) {
+                    peelPetal(petal);
+                } else {
+                    petal.style.transform = `rotate(${baseRotation}deg) translateY(${pos.y}px) translateX(${pos.x}px)`;
+                    currentTransform = { x: pos.x, y: pos.y, rotation: baseRotation };
+                }
+            }
+
+            petal.addEventListener('mousedown', onStart);
+            petal.addEventListener('touchstart', onStart, { passive: false });
+            
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('touchmove', onMove, { passive: false });
+            
+            document.addEventListener('mouseup', onEnd);
+            document.addEventListener('touchend', onEnd);
+
+            return petal;
+        }
+
+        function peelPetal(petal) {
+            if (petal.classList.contains('peeled')) return;
+            
+            petal.classList.add('peeled');
+            peeledCount++;
+
+            if (peeledCount === totalPetals) {
+                setTimeout(() => {
+                    document.getElementById('gardenContainer').style.display = 'none';
+                    document.getElementById('questionScreen').classList.add('active');
+                    createFloatingPetals();
+                }, 1300);
+            }
+        }
+
+        function createFloatingPetals() {
+            const container = document.getElementById('floatingPetals');
+            
+            for (let i = 0; i < 25; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal-float';
+                petal.style.left = Math.random() * 100 + '%';
+                petal.style.animationDelay = Math.random() * 6 + 's';
+                petal.style.animationDuration = (6 + Math.random() * 4) + 's';
+                container.appendChild(petal);
+            }
+        }
+
+        function answer(choice) {
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach(btn => {
+                btn.style.pointerEvents = 'none';
+            });
+
+            if (choice === 'yes') {
+                event.target.classList.add('yes');
+                setTimeout(() => {
+                    document.getElementById('questionScreen').classList.remove('active');
+                    const fireworksScreen = document.getElementById('fireworksScreen');
+                    fireworksScreen.classList.add('active');
+                    startFireworks();
+                }, 1400);
+            } else {
+                event.target.classList.add(choice);
+                setTimeout(() => {
+                    buttons.forEach(btn => {
+                        btn.style.pointerEvents = 'auto';
+                        btn.classList.remove('yes', 'no', 'maybe');
+                    });
+                }, 1400);
+            }
+        }
+
+        function createFirework() {
+            const screen = document.getElementById('fireworksScreen');
+            const x = Math.random() * window.innerWidth;
+            const y = Math.random() * (window.innerHeight * 0.6);
+            
+            const fireworkColors = ['#ff6b9d', '#ffd93d', '#6bcf7f', '#4d96ff', '#ff69b4', '#da70d6', '#87ceeb'];
+            const particles = 35;
+
+            for (let i = 0; i < particles; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'firework';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.background = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
+                
+                const angle = (Math.PI * 2 * i) / particles;
+                const velocity = 60 + Math.random() * 120;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity;
+                
+                particle.style.animation = `explode ${0.9 + Math.random() * 0.5}s ease-out forwards`;
+                particle.style.transform = `translate(${tx}px, ${ty}px)`;
+                
+                screen.appendChild(particle);
+                
+                setTimeout(() => particle.remove(), 1800);
+            }
+        }
+
+        function startFireworks() {
+            createFirework();
+            setInterval(createFirework, 700);
+        }
+
+        const tulip = document.getElementById('giantTulip');
+        for (let i = 0; i < totalPetals; i++) {
+            tulip.appendChild(createPetal(i));
+        }
+    </script>
+</body>
+</html>
